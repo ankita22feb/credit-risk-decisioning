@@ -1,0 +1,21 @@
+# ---- data (too big, and Kaggle rules: don't re-share) ----
+data/
+*.csv
+*.parquet
+*.zip
+
+# ---- virtual environment ----
+.venv/
+
+# ---- large model files ----
+models/*.pkl
+models/*.joblib
+
+# ---- Python / Jupyter junk ----
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ---- secrets ----
+.env
+kaggle.json

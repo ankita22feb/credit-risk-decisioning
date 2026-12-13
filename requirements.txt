@@ -1,0 +1,37 @@
+# --- data handling ---
+pandas
+numpy
+pyarrow
+
+# --- charts ---
+matplotlib
+seaborn
+
+# --- notebooks in VS Code ---
+ipykernel
+
+# --- machine learning models ---
+scikit-learn
+lightgbm
+xgboost
+
+# --- scorecard (binning, WoE, IV, points) ---
+optbinning
+
+# --- tuning, explanations ---
+optuna
+shap
+
+# --- segmentation (K-Prototypes) ---
+kmodes
+
+# --- money maths (implied interest rate) ---
+numpy-financial
+
+# --- API (Part 8) ---
+fastapi
+uvicorn
+pydantic
+
+# --- testing ---
+pytest
