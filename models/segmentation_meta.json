@@ -1,0 +1,16 @@
+{
+  "algorithm": "K-Prototypes (Cao init)",
+  "k": 6,
+  "fit_sample": 15000,
+  "stability_ARI_mean": 0.91,
+  "names": {
+    "0": "Retirees",
+    "1": "Young families",
+    "2": "Established high earners",
+    "3": "Loyal repeat customers",
+    "4": "Multi-lenders",
+    "5": "Young starters"
+  },
+  "audit_risk_cramers_v": 0.119,
+  "audit_product_type_cramers_v": 0.148
+}

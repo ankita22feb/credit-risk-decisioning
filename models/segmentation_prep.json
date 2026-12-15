@@ -1,0 +1,73 @@
+{
+  "num_cols": [
+    "AGE_YEARS",
+    "CNT_CHILDREN",
+    "AMT_INCOME_TOTAL",
+    "AMT_CREDIT",
+    "PREV_N_APPS",
+    "POS_N_LOANS",
+    "BUR_N_ACTIVE"
+  ],
+  "cat_cols": [
+    "NAME_FAMILY_STATUS",
+    "NAME_EDUCATION_TYPE",
+    "NAME_INCOME_TYPE",
+    "OCCUPATION_TYPE",
+    "NAME_HOUSING_TYPE",
+    "FLAG_OWN_REALTY",
+    "FLAG_OWN_CAR",
+    "NAME_CONTRACT_TYPE",
+    "HAS_CC",
+    "has_bureau"
+  ],
+  "rare_map": {
+    "NAME_FAMILY_STATUS": [
+      "Unknown"
+    ],
+    "NAME_EDUCATION_TYPE": [
+      "Academic degree"
+    ],
+    "NAME_INCOME_TYPE": [
+      "Unemployed",
+      "Student",
+      "Businessman",
+      "Maternity leave"
+    ],
+    "OCCUPATION_TYPE": [
+      "Realty agents",
+      "HR staff",
+      "IT staff"
+    ]
+  },
+  "caps": {
+    "AGE_YEARS": 66.85284052019165,
+    "CNT_CHILDREN": 3.0,
+    "AMT_INCOME_TOTAL": 13.039736963983497,
+    "AMT_CREDIT": 14.440157413482666,
+    "PREV_N_APPS": 19.0,
+    "POS_N_LOANS": 9.0,
+    "BUR_N_ACTIVE": 8.0
+  },
+  "means": {
+    "AGE_YEARS": 43.8784389413059,
+    "CNT_CHILDREN": 0.41367760398035835,
+    "AMT_INCOME_TOTAL": 11.906035417575636,
+    "AMT_CREDIT": 13.06930160522461,
+    "PREV_N_APPS": 4.54110435432994,
+    "POS_N_LOANS": 2.580983816244458,
+    "BUR_N_ACTIVE": 1.7533305149968024
+  },
+  "stds": {
+    "AGE_YEARS": 11.937476457722303,
+    "CNT_CHILDREN": 0.7055534803674929,
+    "AMT_INCOME_TOTAL": 0.47702743693787786,
+    "AMT_CREDIT": 0.7131646871566772,
+    "PREV_N_APPS": 3.8872979232945446,
+    "POS_N_LOANS": 1.9141692737736786,
+    "BUR_N_ACTIVE": 1.7547090083420438
+  },
+  "log_cols": [
+    "AMT_INCOME_TOTAL",
+    "AMT_CREDIT"
+  ]
+}
