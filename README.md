@@ -46,16 +46,15 @@ pip install -r requirements.txt
 * [ ] Audits
 * [ ] Deployment
 
-## Results so far (validation set, 61,502 customers)
+## Results (test set, 61,503 customers, never used for any decision)
 
-| Model | AUC | Gini | Note |
-|---|---|---|---|
-| Scorecard (40 features) | 0.759 | 0.519 | Fully explainable points (600 = 50:1 odds, PDO 20) |
-| Random Forest | 0.763 | 0.525 | Untuned |
-| XGBoost (tuned) | 0.784 | 0.567 | 2,941 trees, ~8 min to train |
-| LightGBM (tuned) | 0.784 | 0.568 | ~1 min to train |
-| Monotonic LightGBM (tuned) | 0.781 | 0.562 | 0% wrong-way risk moves vs 41–96% unconstrained |
+| Model | AUC [95% CI] | Gini | KS | Profit vs approve-all* |
+|---|---|---|---|---|
+| WoE scorecard (40 features) | 0.764 [0.757, 0.770] | 0.527 | 0.393 | +96 M |
+| **Monotonic LightGBM (champion, 116 features)** | **0.783 [0.777, 0.789]** | **0.566** | **0.427** | **+160 M** |
 
+*Money units of the dataset; margin r = 20%, LGD = 60% (assumed; other values tested in notebook 04).
+The model was chosen by profit, not accuracy. The top models tied on profit, so the safest one (monotonic) was picked.
 ## Key findings so far
 
 * **Recent behaviour beats history:** a late EMI in the last 6 months raises default risk from 6.9% to 26%; older delays matter far less.

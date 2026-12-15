@@ -1,0 +1,25 @@
+{
+  "model_version": "pd-lgbm-mono-v1.1",
+  "model": "LightGBM with monotonic constraints, Optuna-tuned, isotonic-calibrated; 116 clues (social-circle features removed for fairness: no measurable loss)",
+  "params": {
+    "learning_rate": 0.02245,
+    "num_leaves": 22,
+    "min_child_samples": 29,
+    "subsample": 0.67668,
+    "colsample_bytree": 0.42363,
+    "reg_alpha": 0.02062,
+    "reg_lambda": 2.75145
+  },
+  "n_trees": 840,
+  "val_auc": 0.7807,
+  "val_profit_M_r20_lgd60": 5280.2,
+  "cutoff_r20_lgd60": 0.245,
+  "break_even_rule": "PD* = r / (r + LGD)",
+  "selection": "Tied on profit with XGBoost and LightGBM (bootstrap); chosen by tie-break rule (safer model)",
+  "robust_cutoff_9_scenarios": 0.16,
+  "removed_features": [
+    "OBS_30_CNT_SOCIAL_CIRCLE",
+    "DEF_30_CNT_SOCIAL_CIRCLE",
+    "DEF_60_CNT_SOCIAL_CIRCLE"
+  ]
+}
