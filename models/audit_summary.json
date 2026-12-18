@@ -1,0 +1,186 @@
+{
+  "version": "audit-v1",
+  "champion": "pd-lgbm-mono-v1.1",
+  "fairness_08": {
+    "gender": {
+      "di_ratio": 0.972,
+      "approval_diff": 0.027,
+      "good_payer_gap": 0.018
+    },
+    "age": {
+      "di_ratio": 0.9,
+      "approval_diff": 0.098,
+      "good_payer_gap": 0.078
+    }
+  },
+  "audits": [
+    {
+      "id": "A1",
+      "audit": "Leakage",
+      "status": "PASS",
+      "key number": "0 future dates; 'unused offer' leak excluded; AUC 0.78 (normal)",
+      "action": "\u2014"
+    },
+    {
+      "id": "A2",
+      "audit": "Selection bias",
+      "status": "INVESTIGATE",
+      "key number": "Recently refused: AUC 0.782, actual\u00f7pred 1.016; never-approved unseen",
+      "action": "State 94.6% applies to pre-screened group"
+    },
+    {
+      "id": "A3",
+      "audit": "Missing data",
+      "status": "PASS",
+      "key number": "Missing = riskier (e.g. 10.3% vs 7.7%)",
+      "action": "NaN + flags kept"
+    },
+    {
+      "id": "B1",
+      "audit": "Ranking",
+      "status": "PASS",
+      "key number": "Test AUC 0.7827 [0.7766, 0.7888]",
+      "action": "\u2014"
+    },
+    {
+      "id": "B2",
+      "audit": "Calibration",
+      "status": "PASS",
+      "key number": "10/10 deciles 0.94\u20131.09; ECE 0.0025",
+      "action": "\u2014"
+    },
+    {
+      "id": "B4",
+      "audit": "Stability (PSI)",
+      "status": "PASS (monitor)",
+      "key number": "All clues < 0.10 except contract type 0.212; cash-loan AUC 0.783",
+      "action": "Monitor; include missing in PSI"
+    },
+    {
+      "id": "B5",
+      "audit": "Logical behaviour",
+      "status": "PASS",
+      "key number": "Monotonic: wrong-way moves 41\u201396% \u2192 0%",
+      "action": "\u2014"
+    },
+    {
+      "id": "B6",
+      "audit": "SMOTE distortion",
+      "status": "N/A",
+      "key number": "SMOTE not used; raw ECE \u2264 0.004",
+      "action": "Design choice"
+    },
+    {
+      "id": "B7",
+      "audit": "Profit robustness",
+      "status": "PASS",
+      "key number": "Model ranking unchanged in 9 scenarios + LGD 20\u2013100%",
+      "action": "\u2014"
+    },
+    {
+      "id": "B8",
+      "audit": "Decisions at cutoff",
+      "status": "PASS",
+      "key number": "Approve 94.6%; catch 25% of defaulters; default 6.41% vs 8.07%",
+      "action": "\u2014"
+    },
+    {
+      "id": "C1",
+      "audit": "Segments \u2260 risk",
+      "status": "PASS",
+      "key number": "Cram\u00e9r's V 0.119",
+      "action": "\u2014"
+    },
+    {
+      "id": "C2",
+      "audit": "Segments stable",
+      "status": "PASS",
+      "key number": "Bootstrap ARI 0.91",
+      "action": "\u2014"
+    },
+    {
+      "id": "C3",
+      "audit": "Segments useful",
+      "status": "PASS (partly)",
+      "key number": "Product V 0.148 (0.107 independent check)",
+      "action": "Cross-sell hint only"
+    },
+    {
+      "id": "D0",
+      "audit": "Profit formula",
+      "status": "PASS (fixed)",
+      "key number": "Revenue-only would overstate 43%",
+      "action": "Losses in formula"
+    },
+    {
+      "id": "D1",
+      "audit": "Reward hacking (upsell)",
+      "status": "PASS (fixed)",
+      "key number": "Greedy upsold 73.5%, loss +29%",
+      "action": "Never offer more than asked"
+    },
+    {
+      "id": "D2",
+      "audit": "Debt trap",
+      "status": "PASS (fixed)",
+      "key number": "No EMI rule: 1,300 unaffordable loans \u2192 0",
+      "action": "EMI \u2264 50% of income"
+    },
+    {
+      "id": "D3",
+      "audit": "Model mismatch",
+      "status": "DONE",
+      "key number": "Hard world: Greedy regret 194 vs 170 (Easy)",
+      "action": "Side study"
+    },
+    {
+      "id": "D4",
+      "audit": "Exploration value",
+      "status": "MIXED",
+      "key number": "Thompson +58 (Hard), \u221249 (per-rupee), unclear elsewhere",
+      "action": "Bandit not deployed"
+    },
+    {
+      "id": "E1-3",
+      "audit": "Fairness: gender",
+      "status": "PASS",
+      "key number": "Ratio 0.972; diff 0.027; good-payer gap 0.018",
+      "action": "\u2014"
+    },
+    {
+      "id": "E1-3",
+      "audit": "Fairness: age",
+      "status": "INVESTIGATE",
+      "key number": "Simple: 0.890 / 0.109 / 0.091 \u2192 v1: 0.915 / 0.084 / 0.070",
+      "action": "Offer engine v1 narrows gap"
+    },
+    {
+      "id": "E4",
+      "audit": "Calibration by group",
+      "status": "PASS (note)",
+      "key number": "Men 1.10, women 0.955; age 0.93\u20131.02",
+      "action": "Watch men's calibration"
+    },
+    {
+      "id": "E5",
+      "audit": "Offer size by group",
+      "status": "INVESTIGATE",
+      "key number": "Smaller loans: <25 16.3% vs 55+ 5.9%",
+      "action": "Report; better than rejection"
+    },
+    {
+      "id": "E6",
+      "audit": "Gender proxies",
+      "status": "PASS (tested)",
+      "key number": "Clues\u2192gender 0.897; score\u2192gender 0.571; no occupation: \u22120.0006 AUC, levelling down",
+      "action": "Champion kept"
+    }
+  ],
+  "limitations": [
+    "No application dates \u2192 no out-of-time test (random split only)",
+    "Only previously approved customers have outcomes (selection bias)",
+    "Interest margin, LGD and acceptance are assumptions (no recovery/price data)",
+    "Bandit results come from a simulation",
+    "Non-Indian data with India-style rules (EMI/FOIR)"
+  ]
+}

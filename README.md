@@ -43,7 +43,7 @@ pip install -r requirements.txt
 * [x] Life-stage and behavioural segmentation (6 segments, K-Prototypes)
 * [x] Offer engine v1 (responsible: never more than asked, EMI ≤ 50% of income, loss budget)
 * [x] Offer engine v2 (contextual bandit, simulation)
-* [ ] Audits
+* [x] Audits (validation report: accuracy, fairness, proxies, stability, selection bias)
 * [ ] Deployment
 
 ## Results (test set, 61,503 customers, never used for any decision)

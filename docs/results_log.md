@@ -33,6 +33,12 @@ Only write numbers you actually got from running the code.
 | 18-12-2026 | 07 Thompson vs Greedy | Paired difference, 95% range | Rupee ranking | Easy +14 (not sure); Hard +58 [+25, +91], 17/20; Real +15 (not sure) | Thompson clearly better only in Hard |
 | 18-12-2026 | 07 Segment check | Approval rate per segment | Rupee ranking | Retirees ~6%, Young starters <1%, high earners ~48% (even Reference) | Loan-size bias |
 | 18-12-2026 | 07 Per-rupee ranking | Rank by profit per rupee lent | Real world, 20 games | All segments 16–25%; Thompson − Greedy −49 [−82, −16], 5/20 | No universal winner |
+| 18-12-2026 | 08 Accuracy + calibration | AUC, deciles, decisions at cutoff | TEST | AUC 0.7827; 10/10 deciles 0.94–1.09; approve 94.6%, recall 25%, approved default 6.41% | PASS |
+| 18-12-2026 | 08 Fairness | 4/5ths, difference, good-payer gap | TEST + VAL | Gender PASS (0.972 / 0.027 / 0.018); age gap 0.078; v1 offers cut it to 0.070 | Age = INVESTIGATE |
+| 18-12-2026 | 08 Proxies | Guess gender from clues; drop occupation | TEST + VAL | Clues 0.897 vs score 0.571; no occupation −0.0006 AUC, levelling down | Champion kept |
+| 18-12-2026 | 08 Stability (PSI) | Train vs application_test | 48,744 new | All < 0.10 except contract type 0.212; cash AUC 0.783 | PASS (monitor) |
+| 18-12-2026 | 08 Selection bias | Customers by past refusals | TEST | Refused last year: default 11.8%, AUC 0.782, ratio 1.016 | Model holds; never-approved unseen |
+| 18-12-2026 | 08 Validation report | 23 audits | — | 17 PASS, 3 INVESTIGATE, 0 FAIL | docs/audit_report.csv |
 
 ## Decisions
 Record important choices and why you made them.
@@ -47,6 +53,7 @@ Record important choices and why you made them.
 - 18-12-2026: Renamed to "life-stage and behavioural segmentation" (no survey data on actual needs).
 - 18-12-2026: Offer engine never offers more than the customer asked (responsible lending); EMI ≤ 50% of income; portfolio loss budget.
 - 18-12-2026: Bandit kept as a side study (not deployed). Stopped after the planned tests, with no tuning until Thompson wins. Per-rupee ranking is fairer when the budget is money.
+- 18-12-2026: Kept occupation in the champion (removing it mainly lowers women's approvals = levelling down). No age-based cutoffs; offer engine v1's smaller loans used to narrow the age gap. Monitoring PSI must include missing values.
 
 ## Questions / things to check later
 - LGD and EAD are assumptions (no recovery data); r partly checked from past loans (~48% a year).
