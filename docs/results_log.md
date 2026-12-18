@@ -24,7 +24,10 @@ Only write numbers you actually got from running the code.
 | 15-12-2026 | 05 Segmentation | K-Prototypes on 17 clues | k = 3–8, 15k sample | k = 6 (elbow + ARI 0.91) | 6 named segments |
 | 15-12-2026 | 05 Audits | Risk, product use, fairness, PD gain | VAL | Risk V 0.119; product V 0.148; women/men approval ratio 0.970; no PD gain (p 0.26) | Segments ≠ risk |
 | 18-12-2026 | 05 Independent check | Re-cluster on life-stage clues only | 12 clues | Product V 0.107 vs 0.148 (~70% kept) | Not just circular |
-
+| 18-12-2026 | 06 Re-score by amount | PD at 50/75/100/125% of asked | VAL | Mean PD 6.3 / 6.9 / 8.1 / 10.1% | Bigger loan = higher risk |
+| 18-12-2026 | 06 Greedy engine | Max profit, up to 125% | r 20%, LGD 60% | 73.5% upsold; loss +29% | Reward hacking |
+| 18-12-2026 | 06 Policy comparison | Asked / greedy / responsible / no EMI rule / volume | VAL | Responsible: −4.4% loss, +2.8 pts served, 0 unaffordable; no EMI rule: 1,300 unaffordable | Never more than asked |
+| 18-12-2026 | 06 Own rates + loss budget | Margin from loan length; budget 1,034 M | Bank keeps 50% | +20 M profit at same loss; wins or ties 6/6 scenarios | Final offer engine v1 |
 ## Decisions
 Record important choices and why you made them.
 
@@ -36,6 +39,7 @@ Record important choices and why you made them.
 - 15-12-2026: Champion chosen by a fixed rule: AUC shortlist → calibration → profit → tie goes to the safer model.
 - 15-12-2026: Removed social-circle clues for fairness (no measurable loss).
 - 18-12-2026: Renamed to "life-stage and behavioural segmentation" (no survey data on actual needs).
+- 18-12-2026: Offer engine never offers more than the customer asked (responsible lending); EMI ≤ 50% of income; portfolio loss budget.
 
 ## Questions / things to check later
 - LGD and EAD are assumptions (no recovery data); r partly checked from past loans (~48% a year).

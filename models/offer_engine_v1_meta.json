@@ -1,0 +1,19 @@
+{
+  "engine": "offer engine v1 (responsible)",
+  "options": "50%, 75%, 100% of requested amount (never more), or no offer",
+  "rules": {
+    "emi_to_income_max": 0.5,
+    "must_be_profitable": true
+  },
+  "margin": "own r_i per customer = 0.5 x typical total interest for its loan length (from 312,534 past cash loans)",
+  "lgd": 0.6,
+  "acceptance": 0.85,
+  "loss_budget_M": 1034,
+  "val_expected_profit_M": 7840,
+  "val_offers_pct": 96.2,
+  "findings": [
+    "profit-only engine upsold 73.5% (reward hacking)",
+    "no EMI rule -> 1,300 unaffordable loans",
+    "wins or ties vs approve-as-asked in 6/6 LGD x cost scenarios at equal loss"
+  ]
+}

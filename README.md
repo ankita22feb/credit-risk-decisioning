@@ -30,19 +30,19 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 ```
-
 ## Status
 
 * [x] Project setup
 * [x] Exploratory data analysis (all 7 tables)
 * [x] Data preparation (119 features, stratified 60/20/20 split)
-* [ ] Risk model (PD) — in progress
+* [x] Risk model (PD): monotonic LightGBM champion, test AUC 0.783
   * [x] Scorecard (WoE + logistic regression, points)
   * [x] Random Forest, XGBoost, LightGBM, monotonic LightGBM
   * [x] Hyperparameter tuning (Optuna)
-  * [ ] Cross-validation, calibration, profit-based evaluation, champion choice
+  * [x] Calibration, profit-based evaluation (DeLong + bootstrap tests), champion choice, final test
 * [x] Life-stage and behavioural segmentation (6 segments, K-Prototypes)
-* [ ] Offer engine
+* [x] Offer engine v1 (responsible: never more than asked, EMI ≤ 50% of income, loss budget)
+* [ ] Offer engine v2 (contextual bandit, simulation)
 * [ ] Audits
 * [ ] Deployment
 
