@@ -41,7 +41,7 @@ pip install -r requirements.txt
   * [x] Random Forest, XGBoost, LightGBM, monotonic LightGBM
   * [x] Hyperparameter tuning (Optuna)
   * [ ] Cross-validation, calibration, profit-based evaluation, champion choice
-* [x] Segmentation
+* [x] Life-stage and behavioural segmentation (6 segments, K-Prototypes)
 * [ ] Offer engine
 * [ ] Audits
 * [ ] Deployment
