@@ -1,0 +1,23 @@
+{
+  "model_version": "pd-lgbm-mono-v1.1",
+  "engine_version": "offer-v1",
+  "factors": [
+    0.5,
+    0.75,
+    1.0
+  ],
+  "scale_cols": [
+    "AMT_ANNUITY",
+    "ANNUITY_TO_INCOME",
+    "CREDIT_TO_INCOME",
+    "CREDIT_TO_GOODS"
+  ],
+  "lgd": 0.6,
+  "acceptance": 0.85,
+  "emi_max": 0.5,
+  "keep_share": 0.5,
+  "gross_fill": 0.683,
+  "price_of_risk": 0.5393,
+  "loss_budget_M": 1034,
+  "standard_cutoff": 0.245
+}
