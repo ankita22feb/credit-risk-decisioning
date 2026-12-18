@@ -34,4 +34,6 @@ uvicorn
 pydantic
 
 # --- testing ---
+pytestfastapi
+uvicorn
 pytest

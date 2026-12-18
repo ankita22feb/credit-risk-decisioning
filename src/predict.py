@@ -57,6 +57,10 @@ class CreditDecider:
             row["CREDIT_TO_GOODS"] = cred / goods
         if _has(ann) and ann > 0 and _has(cred):
             row["CREDIT_TERM_MONTHS"] = cred / ann
+        # outside-score combos, always recalculated from the three scores (formulas checked: diff 0)
+        ext = pd.Series([row.get("EXT_SOURCE_1"), row.get("EXT_SOURCE_2"), row.get("EXT_SOURCE_3")], dtype=float)
+        row["EXT_MEAN"], row["EXT_MIN"], row["EXT_MAX"] = ext.mean(), ext.min(), ext.max()
+        row["EXT_STD"], row["EXT_N_MISSING"] = ext.std(), float(ext.isna().sum())
         return row
 
     def _frame(self, rows):
