@@ -42,7 +42,7 @@ pip install -r requirements.txt
   * [x] Calibration, profit-based evaluation (DeLong + bootstrap tests), champion choice, final test
 * [x] Life-stage and behavioural segmentation (6 segments, K-Prototypes)
 * [x] Offer engine v1 (responsible: never more than asked, EMI ≤ 50% of income, loss budget)
-* [ ] Offer engine v2 (contextual bandit, simulation)
+* [x] Offer engine v2 (contextual bandit, simulation)
 * [ ] Audits
 * [ ] Deployment
 

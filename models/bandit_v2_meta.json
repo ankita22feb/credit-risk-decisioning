@@ -1,0 +1,70 @@
+{
+  "version": "bandit-v2-sim-1",
+  "paper": "Kiatsupaibul et al., arXiv 2212.07632",
+  "pool": "test customers (61,503), EMI/income <= 50%",
+  "rounds": 300,
+  "applicants_per_round": 100,
+  "approve_per_round": 20,
+  "warmup_rounds": 2,
+  "seeds": 20,
+  "lgd": 0.6,
+  "margin": "own r_i (50% of past interest)",
+  "agent_clues": [
+    "EXT_MEAN",
+    "EXT_MIN",
+    "AGE_YEARS",
+    "EMPLOYED_YEARS",
+    "ANNUITY_TO_INCOME",
+    "CREDIT_TO_GOODS",
+    "INST_MAX_DAYS_LATE_6M",
+    "CC_UTIL_MAX_6M",
+    "BUR_N_OPENED_12M",
+    "PREV_N_REFUSED_12M"
+  ],
+  "brain": "Bayesian logistic per segment (Laplace), prior 1.0",
+  "reference": "easy/hard = true risk (oracle); real = champion PD (v1 rule)",
+  "avg_profit_M": {
+    "easy_rupees_Greedy": 1956.5,
+    "easy_rupees_Random": 873.6,
+    "easy_rupees_Reference": 2126.8,
+    "easy_rupees_Thompson": 1970.6,
+    "hard_rupees_Greedy": 1985.1,
+    "hard_rupees_Random": 882.5,
+    "hard_rupees_Reference": 2179.2,
+    "hard_rupees_Thompson": 2043.3,
+    "real_per_rupee_Greedy": 1269.0,
+    "real_per_rupee_Random": 885.4,
+    "real_per_rupee_Reference": 1356.9,
+    "real_per_rupee_Thompson": 1220.1,
+    "real_rupees_Greedy": 2026.7,
+    "real_rupees_Random": 885.4,
+    "real_rupees_Reference": 2173.9,
+    "real_rupees_Thompson": 2041.2
+  },
+  "thompson_minus_greedy": {
+    "easy_rupees": {
+      "diff_M": 14.0,
+      "ci_low": -19.3,
+      "ci_high": 47.4,
+      "thompson_wins": 12
+    },
+    "hard_rupees": {
+      "diff_M": 58.3,
+      "ci_low": 25.1,
+      "ci_high": 91.4,
+      "thompson_wins": 17
+    },
+    "real_per_rupee": {
+      "diff_M": -48.9,
+      "ci_low": -81.5,
+      "ci_high": -16.3,
+      "thompson_wins": 5
+    },
+    "real_rupees": {
+      "diff_M": 14.5,
+      "ci_low": -14.7,
+      "ci_high": 43.7,
+      "thompson_wins": 9
+    }
+  }
+}

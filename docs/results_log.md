@@ -28,6 +28,12 @@ Only write numbers you actually got from running the code.
 | 18-12-2026 | 06 Greedy engine | Max profit, up to 125% | r 20%, LGD 60% | 73.5% upsold; loss +29% | Reward hacking |
 | 18-12-2026 | 06 Policy comparison | Asked / greedy / responsible / no EMI rule / volume | VAL | Responsible: −4.4% loss, +2.8 pts served, 0 unaffordable; no EMI rule: 1,300 unaffordable | Never more than asked |
 | 18-12-2026 | 06 Own rates + loss budget | Margin from loan length; budget 1,034 M | Bank keeps 50% | +20 M profit at same loss; wins or ties 6/6 scenarios | Final offer engine v1 |
+| 18-12-2026 | 07 Simulator | 3 worlds: Easy (simple formula), Hard (champion), Real (actual outcomes) | TEST 61,503; 10 agent clues | Easy AUC 0.740, Hard 0.783, corr 0.811; r_i median 33.7% | Simulator realistic |
+| 18-12-2026 | 07 Bandit games | Random / Greedy / Thompson / Reference | 100 apply, top 20, 300 rounds × 20 games | Learners 91–94% of Reference profit; Random ~41% | Learning from scratch works |
+| 18-12-2026 | 07 Thompson vs Greedy | Paired difference, 95% range | Rupee ranking | Easy +14 (not sure); Hard +58 [+25, +91], 17/20; Real +15 (not sure) | Thompson clearly better only in Hard |
+| 18-12-2026 | 07 Segment check | Approval rate per segment | Rupee ranking | Retirees ~6%, Young starters <1%, high earners ~48% (even Reference) | Loan-size bias |
+| 18-12-2026 | 07 Per-rupee ranking | Rank by profit per rupee lent | Real world, 20 games | All segments 16–25%; Thompson − Greedy −49 [−82, −16], 5/20 | No universal winner |
+
 ## Decisions
 Record important choices and why you made them.
 
@@ -40,9 +46,11 @@ Record important choices and why you made them.
 - 15-12-2026: Removed social-circle clues for fairness (no measurable loss).
 - 18-12-2026: Renamed to "life-stage and behavioural segmentation" (no survey data on actual needs).
 - 18-12-2026: Offer engine never offers more than the customer asked (responsible lending); EMI ≤ 50% of income; portfolio loss budget.
+- 18-12-2026: Bandit kept as a side study (not deployed). Stopped after the planned tests, with no tuning until Thompson wins. Per-rupee ranking is fairer when the budget is money.
 
 ## Questions / things to check later
 - LGD and EAD are assumptions (no recovery data); r partly checked from past loans (~48% a year).
 - Per-customer interest rate (by product and loan length) in the offer engine.
 - Today's applications are only cash and revolving loans, so product switching can't be tested directly.
 - Age-related approval gap (Young starters 90% vs Retirees 98%) → check in the audits.
+- Bandit: simulation only; Real world replays customers Home Credit already approved (selection bias) → reject inference in audits.
