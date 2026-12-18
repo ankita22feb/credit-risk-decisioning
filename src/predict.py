@@ -7,6 +7,7 @@ Output: risk %, standard decision, responsible offer (offer engine v1), checks a
 Clues that are not given are filled with typical values from the training data.
 """
 import json
+import math
 import os
 
 import joblib
@@ -63,6 +64,7 @@ class CreditDecider:
         for c in self.features:
             if c in self.cat_cols:
                 s = X[c].astype(object).where(X[c].notna(), np.nan).astype(str)
+                s = s.where(s.isin(self.categories[c]))          # unknown category -> missing
                 X[c] = pd.Categorical(s, categories=self.categories[c])
             else:
                 X[c] = pd.to_numeric(X[c], errors="coerce")
@@ -105,7 +107,8 @@ class CreditDecider:
             el = cfg["acceptance"] * f * amt * p * cfg["lgd"]                       # expected loss
             emi_ok = _has(emi_share) and emi_share * f <= cfg["emi_max"]
             value = ep - cfg["price_of_risk"] * el
-            opt = {"factor": f, "amount": round(f * amt, 2), "pd": _clean(p),
+            opt = {"factor": f, "amount": math.floor(f * amt * 100) / 100,          # round DOWN: never more than asked
+                   "pd": _clean(p),
                    "expected_profit": _clean(ep), "expected_loss": _clean(el),
                    "emi_to_income": _clean(emi_share * f) if _has(emi_share) else None,
                    "emi_ok": bool(emi_ok), "profitable": bool(ep > 0)}
