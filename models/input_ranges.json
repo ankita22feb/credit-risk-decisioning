@@ -1,0 +1,66 @@
+{
+  "AMT_CREDIT": [
+    47970.0,
+    2517300.0
+  ],
+  "AMT_INCOME_TOTAL": [
+    31681.8,
+    900000.0
+  ],
+  "AMT_ANNUITY": [
+    3872.2366,
+    110572.25
+  ],
+  "AMT_GOODS_PRICE": [
+    45000.0,
+    2250000.0
+  ],
+  "CREDIT_TERM_MONTHS": [
+    8.3264,
+    37.9147
+  ],
+  "CREDIT_TO_GOODS": [
+    1.0,
+    1.528
+  ],
+  "ANNUITY_TO_INCOME": [
+    0.0214,
+    0.7252
+  ],
+  "CREDIT_TO_INCOME": [
+    0.3066,
+    19.2633
+  ],
+  "AGE_YEARS": [
+    21.243,
+    68.4654
+  ],
+  "EMPLOYED_YEARS": [
+    0.1506,
+    40.0263
+  ],
+  "EXT_SOURCE_1": [
+    0.0349,
+    0.9255
+  ],
+  "EXT_SOURCE_2": [
+    0.0015,
+    0.8037
+  ],
+  "EXT_SOURCE_3": [
+    0.0005,
+    0.8651
+  ],
+  "INST_MAX_DAYS_LATE_6M": [
+    0.0,
+    39.0
+  ],
+  "BUR_N_OPENED_12M": [
+    0.0,
+    12.0
+  ],
+  "PREV_N_REFUSED_12M": [
+    0.0,
+    11.0
+  ]
+}

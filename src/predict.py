@@ -3,7 +3,7 @@ predict.py - the whole credit decision for ONE customer.
 Used by the tests, the API and the demo app, so all of them give the same answers as the notebooks.
 
 Input : dict with a customer's details (any of the model's clues + the loan request).
-Output: risk %, standard decision, responsible offer (offer engine v1), checks and top reasons.
+Output: risk %, standard decision, responsible offer (offer engine v1), policy checks, final decision, reasons.
 Clues that are not given are filled with typical values from the training data.
 """
 import json
@@ -15,6 +15,8 @@ import numpy as np
 import pandas as pd
 
 MODEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models")
+MIN_BEST_SCORE = 0.10                    # every given outside score below this -> manual review
+SKIP_RANGE = {"ANNUITY_TO_INCOME"}       # affordability already decided by the EMI <= 50% rule
 
 
 def _has(x):
@@ -42,6 +44,8 @@ class CreditDecider:
         self.defaults = load("feature_defaults.json")
         self.margin = load("margin_table.json")
         self.cfg = load("deploy_config.json")
+        rng_path = os.path.join(model_dir, "input_ranges.json")
+        self.ranges = json.load(open(rng_path)) if os.path.exists(rng_path) else {}
 
     # ---------- 2) customer details -> one complete row ----------
     def build_row(self, customer):
@@ -89,7 +93,35 @@ class CreditDecider:
     def risk_band(p):
         return "Low" if p < 0.05 else "Medium" if p < 0.12 else "High" if p < 0.245 else "Very high"
 
-    # ---------- 4) offer engine v1 ----------
+    # ---------- 4) policy: unusual profiles go to a human ----------
+    def policy_checks(self, customer):
+        """Uses only what the customer actually gave (never typical values)."""
+        reasons = []
+        scores = [customer.get(k) for k in ("EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3")
+                  if _has(customer.get(k))]
+        if scores and max(scores) < MIN_BEST_SCORE:
+            reasons.append({"clue": "EXT_SCORES", "value": max(scores), "low": MIN_BEST_SCORE, "high": None,
+                            "text": f"all given outside credit scores are below {MIN_BEST_SCORE}"})
+        vals = {k: v for k, v in customer.items() if _has(v) and not isinstance(v, str)}
+        cred, inc, ann, goods = (customer.get(k) for k in
+                                 ["AMT_CREDIT", "AMT_INCOME_TOTAL", "AMT_ANNUITY", "AMT_GOODS_PRICE"])
+        if _has(cred) and _has(ann) and ann > 0:
+            vals["CREDIT_TERM_MONTHS"] = cred / ann
+        if _has(cred) and _has(goods) and goods > 0:
+            vals["CREDIT_TO_GOODS"] = cred / goods
+        if _has(cred) and _has(inc) and inc > 0:
+            vals["CREDIT_TO_INCOME"] = cred / inc
+        for k, (lo, hi) in self.ranges.items():
+            if k in SKIP_RANGE:
+                continue
+            v = vals.get(k)
+            if _has(v) and (v < lo or v > hi):
+                reasons.append({"clue": k, "value": _clean(float(v)), "low": lo, "high": hi,
+                                "text": f"{k} = {v:,.2f} is outside the range of 99.8% of past customers "
+                                        f"({lo:,.2f} to {hi:,.2f})"})
+        return reasons
+
+    # ---------- 5) offer engine v1 + final decision ----------
     def decide(self, customer):
         cfg = self.cfg
         base = self.build_row(customer)
@@ -120,22 +152,28 @@ class CreditDecider:
             if emi_ok and ep > 0 and value > 0 and (best is None or value > best[1]):
                 best = (opt, value)
 
+        offer = ({"factor": best[0]["factor"], "amount": best[0]["amount"],
+                  "expected_profit": best[0]["expected_profit"]} if best else
+                 {"factor": 0, "amount": 0, "expected_profit": 0})
+        refer = self.policy_checks(customer)
+        final = "refer" if refer else ("offer" if offer["factor"] > 0 else "no offer")
+
         pd_full = float(P[-1])
         return {
             "model_version": cfg["model_version"],
             "engine_version": cfg["engine_version"],
+            "final_decision": final,
+            "policy": {"refer_to_manual_review": bool(refer), "reasons": refer},
             "pd": _clean(pd_full),
             "risk_band": self.risk_band(pd_full),
             "standard_rule": "approve" if pd_full < cfg["standard_cutoff"] else "decline",
-            "offer": ({"factor": best[0]["factor"], "amount": best[0]["amount"],
-                       "expected_profit": best[0]["expected_profit"]} if best else
-                      {"factor": 0, "amount": 0, "expected_profit": 0}),
+            "offer": offer,
             "margin_r_i": _clean(r_i),
             "options": options,
             "reasons": self.reasons(rows[-1]),
         }
 
-    # ---------- 5) top reasons (SHAP values from LightGBM) ----------
+    # ---------- 6) top reasons (SHAP values from LightGBM) ----------
     def reasons(self, row, n=3):
         X = self._frame([row])
         contrib = self.model.predict(X, pred_contrib=True)[0][:-1]   # last value = baseline

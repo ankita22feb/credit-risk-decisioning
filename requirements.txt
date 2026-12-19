@@ -37,3 +37,4 @@ pydantic
 pytestfastapi
 uvicorn
 pytest
+streamlit
