@@ -4,7 +4,7 @@
 
 Built on the [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk) dataset (307,511 applicants, 7 linked tables).
 
-> **Live demo:** _(link added after deployment)_  ·  **Validation report:** [`docs/audit_report.csv`](docs/audit_report.csv)  ·  **Results log:** [`docs/results_log.md`](docs/results_log.md)
+> **Live demo:** [try it here](https://credit-risk-decisioning-w7n5bwizad5xmlwtmlimga.streamlit.app/)  ·  **Validation report:** [`docs/audit_report.csv`](docs/audit_report.csv)  ·  **Results log:** [`docs/results_log.md`](docs/results_log.md)
 
 ![Demo](docs/figures/demo.png)
 
@@ -124,7 +124,7 @@ How well can a bank with **no data** learn whom to lend to? A simulation followi
 - [x] Offer engine v2 (contextual bandit, simulation)
 - [x] Audits (validation report: accuracy, fairness, proxies, stability, selection bias)
 - [x] Shared decision module, automated tests, FastAPI service, Streamlit demo with manual-review rules
-- [ ] Online demo link and model card
+- [x] Online demo link and model card
 
 ## How to run
 
