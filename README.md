@@ -132,7 +132,7 @@ How well can a bank with **no data** learn whom to lend to? A simulation followi
 # 1. Setup
 python -m venv .venv
 .venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
 # 2. Data: download from Kaggle into data/ (not included; Kaggle rules forbid re-sharing)
 #    https://www.kaggle.com/c/home-credit-default-risk/data

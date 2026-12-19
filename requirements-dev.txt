@@ -1,0 +1,37 @@
+# Everything needed for the FULL project (notebooks, training, tests, API).
+# Install with:  pip install -r requirements-dev.txt
+-r requirements.txt
+
+# --- data handling ---
+pyarrow
+
+# --- charts ---
+matplotlib
+seaborn
+
+# --- notebooks in VS Code ---
+ipykernel
+
+# --- machine learning models ---
+xgboost
+
+# --- scorecard (binning, WoE, IV, points) ---
+optbinning
+
+# --- tuning, explanations ---
+optuna
+shap
+
+# --- segmentation (K-Prototypes) ---
+kmodes
+
+# --- money maths (implied interest rate) ---
+numpy-financial
+
+# --- API ---
+fastapi
+uvicorn
+pydantic
+
+# --- testing ---
+pytest

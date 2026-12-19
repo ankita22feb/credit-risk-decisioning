@@ -21,3 +21,5 @@ __pycache__/
 kaggle.json
 models/*.db
 !docs/audit_report.csv
+
+!models/champion.pkl
