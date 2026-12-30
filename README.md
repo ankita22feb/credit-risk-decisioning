@@ -77,7 +77,7 @@ Champion calibration error (ECE) **0.0025** (predicted % ≈ actual %); default 
 | 06 | **Offer engine v1** | Re-scores risk at 50 / 75 / 100% of the asked amount; profit with per-customer margin; EMI rule; loss budget | Same or better profit than "give what was asked" in 6/6 scenarios, with 0 unaffordable loans |
 | 07 | **Offer engine v2** (side study) | Contextual bandit simulation, greedy vs Thompson sampling (Kiatsupaibul et al.) on real outcomes | Learning from scratch reaches 90–95% of a trained model; no universal winner |
 | 08 | **Validation report** | 23 audits: accuracy, calibration, fairness, gender proxies, stability (PSI), selection bias | **17 pass, 3 investigate, 0 fail** |
-| 09 + `src/` | **Deployment** | One shared decision module, automated tests, FastAPI service, Streamlit demo | App = notebooks for 500 customers (100% identical offers) |
+| 09 + `src/` | **Deployment** | One shared decision module, automated tests, Streamlit demo | App = notebooks for 500 customers (100% identical offers) |
 
 ![Offer engine](docs/figures/04_offer_engine.png)
 
@@ -123,7 +123,7 @@ How well can a bank with **no data** learn whom to lend to? A simulation followi
 - [x] Offer engine v1 (never more than asked, EMI ≤ 50% of income, loss budget)
 - [x] Offer engine v2 (contextual bandit, simulation)
 - [x] Audits (validation report: accuracy, fairness, proxies, stability, selection bias)
-- [x] Shared decision module, automated tests, FastAPI service, Streamlit demo with manual-review rules
+- [x] Shared decision module, automated tests, Streamlit demo with manual-review rules
 - [x] Online demo link and model card
 
 ## How to run
@@ -148,7 +148,7 @@ streamlit run streamlit_app.py         # http://localhost:8501
 ```
 ├── notebooks/          01 EDA → 10 result charts
 ├── src/predict.py      the decision system (risk, offer, policy rules, reasons)
-├── api/main.py         FastAPI service
+├── api/main.py         
 ├── streamlit_app.py    demo page
 ├── tests/              automated checks
 ├── models/             settings, ranges and metadata (model .pkl files are not committed)

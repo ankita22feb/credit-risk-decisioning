@@ -489,8 +489,8 @@ BUILD = [
      "the scorecard."),
     ("Validation audit", "23 bank-style checks on data quality, model accuracy, decision logic and fairness (gender "
      "and age). 17 passed, 3 are flagged for monitoring, 0 failed."),
-    ("Deployment", "Packaged the model and decision logic as a tested Python module, built a FastAPI service and "
-     "deployed this Streamlit demo."),
+    ("Deployment", "Packaged the model and decision logic as a tested Python module and deployed this "
+     "Streamlit demo on Streamlit Community Cloud."),
 ]
 st.markdown('<div class="sec">How this project was built</div><div class="card"><div class="tl">'
             + "".join(f'<div class="row"><div class="n">{i}</div><div><b>{html.escape(t)}</b>'
@@ -499,7 +499,7 @@ st.markdown('<div class="sec">How this project was built</div><div class="card">
 
 SKILLS = {
     "Programming and tools": ["Python", "pandas", "NumPy", "scikit-learn", "LightGBM", "XGBoost", "Optuna",
-                              "optbinning", "SHAP", "Matplotlib", "Seaborn", "pytest", "FastAPI", "Pydantic",
+                              "optbinning", "SHAP", "Matplotlib", "Seaborn", "pytest",
                               "Streamlit", "Git/GitHub", "Jupyter"],
     "Machine learning": ["EDA", "Feature engineering", "Gradient boosting", "Hyperparameter tuning",
                          "Monotonic constraints", "Probability calibration", "K-Prototypes clustering",
