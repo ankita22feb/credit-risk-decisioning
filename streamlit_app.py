@@ -194,17 +194,54 @@ table.opt {border:none !important;}
 
 # ---------------------------------------------------------------- names and sample applicants
 NAMES = {
-    "EXT_SOURCE_1": "External score C", "EXT_SOURCE_2": "External score A", "EXT_SOURCE_3": "External score B",
-    "EXT_MEAN": "Average external score", "EXT_MIN": "Lowest external score", "EXT_MAX": "Highest external score",
-    "EXT_STD": "Spread of external scores", "EXT_N_MISSING": "Missing external scores",
-    "EXT_SCORES": "External credit scores", "AGE_YEARS": "Age", "EMPLOYED_YEARS": "Years employed",
+    "EXT_SOURCE_1": "Third credit score", "EXT_SOURCE_2": "Credit score", "EXT_SOURCE_3": "Second credit score",
+    "EXT_MEAN": "Average credit score", "EXT_MIN": "Lowest credit score", "EXT_MAX": "Highest credit score",
+    "EXT_STD": "Spread of credit scores", "EXT_N_MISSING": "Missing credit scores",
+    "EXT_SCORES": "Credit scores", "AGE_YEARS": "Age", "EMPLOYED_YEARS": "Years employed",
     "ANNUITY_TO_INCOME": "EMI to income", "CREDIT_TO_INCOME": "Loan to income", "CREDIT_TO_GOODS": "Loan to goods price",
     "CREDIT_TERM_MONTHS": "Number of instalments", "AMT_CREDIT": "Loan amount", "AMT_ANNUITY": "Instalment (EMI)",
     "AMT_INCOME_TOTAL": "Income", "AMT_GOODS_PRICE": "Goods price", "INST_MAX_DAYS_LATE_6M": "Max days past due (6m)",
     "BUR_N_OPENED_12M": "New credit lines (12m)", "PREV_N_REFUSED_12M": "Rejected applications (12m)",
     "CC_UTIL_MAX_6M": "Card utilisation (6m)", "ORGANIZATION_TYPE": "Employer type", "OCCUPATION_TYPE": "Occupation",
     "NAME_EDUCATION_TYPE": "Education", "NAME_CONTRACT_TYPE": "Product type", "NAME_INCOME_TYPE": "Income type",
+    "OWN_CAR_AGE": "Car age (years)", "FLAG_OWN_CAR": "Owns a car", "FLAG_OWN_REALTY": "Owns property",
+    "PREV_MEAN_GOT_VS_ASKED": "Past loans: amount received vs asked", "PREV_MEAN_CREDIT": "Average past loan size",
+    "BUR_DEBT_TO_INCOME": "Outside debt to income", "NAME_FAMILY_STATUS": "Family status", "CNT_CHILDREN": "Children",
+    "REGION_RATING_CLIENT": "Region rating", "REGION_RATING_CLIENT_W_CITY": "Region and city rating",
+    "REGION_POPULATION_RELATIVE": "Region population density", "DAYS_LAST_PHONE_CHANGE": "Days since phone change",
+    "DAYS_ID_PUBLISH": "Days since ID issued", "DAYS_REGISTRATION": "Days since registration",
+    "is_not_employed": "Not employed / pensioner", "has_bureau": "Has bureau record", "HAS_CC": "Has a credit card",
+    "has_housing_info": "Housing details given", "CODE_GENDER": "Gender",
 }
+_PREFIX = {"BUR": "Outside loans", "PREV": "Past applications", "INST": "Instalments", "CC": "Card",
+           "POS": "Store loans", "AMT_REQ_CREDIT_BUREAU": "Bureau enquiries"}
+_WORDS = {"N": "number", "MEAN": "average", "MAX": "max", "MIN": "min", "SUM": "total", "STD": "spread",
+          "DAYS": "days", "LATE": "late", "DPD": "days past due", "UTIL": "utilisation", "ACTIVE": "active",
+          "OPENED": "opened", "REFUSED": "refused", "APPS": "applications", "LOANS": "loans", "DEBT": "debt",
+          "OVERDUE": "overdue", "SHORT": "underpaid", "RATIO": "ratio", "CNT": "count", "AMT": "amount",
+          "YEAR": "year", "MON": "month", "QRT": "quarter", "WEEK": "week", "DAY": "day", "HOUR": "hour"}
+
+
+def _pretty(clue):
+    """Readable label for model clues that have no hand-written name."""
+    for pre, label in sorted(_PREFIX.items(), key=lambda x: -len(x[0])):
+        if clue.startswith(pre + "_"):
+            rest = clue[len(pre) + 1:]
+            break
+    else:
+        pre, label, rest = "", "", clue
+    window = ""
+    parts = []
+    for w in rest.split("_"):
+        if w in ("6M", "12M", "3M", "24M"):
+            window = f" ({w.lower()})"
+        elif w == "ALL":
+            window = " (all time)"
+        else:
+            parts.append(_WORDS.get(w, w.lower()))
+    text = " ".join(parts).strip()
+    out = f"{label}: {text}" if label else text
+    return (out[:1].upper() + out[1:] + window) if out else clue
 DERIVED = {"ANNUITY_TO_INCOME", "CREDIT_TO_INCOME", "CREDIT_TO_GOODS", "CREDIT_TERM_MONTHS",
            "EXT_MEAN", "EXT_MIN", "EXT_MAX", "EXT_STD", "EXT_N_MISSING"}
 DEFAULTS = {"credit": 500_000, "n_inst": 20, "income": 180_000, "goods": 0, "product": "Cash loans",
@@ -243,7 +280,7 @@ def fmt(v):
 
 
 def name(clue):
-    return html.escape(NAMES.get(clue, clue))
+    return html.escape(NAMES.get(clue) or _pretty(clue))
 
 
 # ---------------------------------------------------------------- header
