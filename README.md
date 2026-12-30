@@ -1,191 +1,184 @@
 # Credit Risk Decisioning System
 
-**An end-to-end lending system: from predicting who will default, to deciding what loan to offer, to checking that the decisions are profitable, affordable, fair and safe.**
+An end-to-end lending system: from predicting who will default, to deciding what loan to offer, to checking that the decisions are profitable, affordable, fair and safe.
 
 Built on the [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk) dataset (307,511 applicants, 7 linked tables).
 
-> **Live demo:** [try it here](https://credit-risk-decisioning-w7n5bwizad5xmlwtmlimga.streamlit.app/)  ·  **Model card:** [docs/model_card.md](docs/model_card.md)  ·  **Results log:** [docs/results_log.md](docs/results_log.md)
+> **Live demo:** [try it here](https://credit-risk-decisioning-w7n5bwizad5xmlwtmlimga.streamlit.app/) · **Model card:** [docs/model_card.md](docs/model_card.md) · **Results log:** [docs/results_log.md](docs/results_log.md)
 
-![Demo](docs/figures/demo.png)
+**Input: loan application**
+
+![Loan application form](docs/figures/demo_input.png)
+
+**Output: decision, risk and reasons**
+
+![Decision result](docs/figures/demo.png)
 
 ---
 
 ## The problem
 
-Most credit-risk projects stop at *"the model predicts default with AUC 0.78"*. A bank needs more than a prediction. It needs to decide:
+A lender has to answer three questions for every applicant:
 
-1. **Who** to lend to, chosen by **profit**, not accuracy
-2. **How much** to offer: never more than the customer asked, and only what they can afford
-3. Whether the decisions are **fair**, **stable** on new customers, and **safe** for unusual cases
+1. **How likely is this person to default?**
+2. **How much should we lend, if anything?**
+3. **Can we explain and defend that decision?**
 
-This project builds and tests all of it.
+A model with a high AUC answers only the first question. This project builds the full decision: a calibrated risk model, an offer engine that balances profit against expected loss and affordability, safeguards for unusual applicants, and a bank-style validation audit.
 
-## How the system works
+## How it works
+
+| Step | What happens |
+|---|---|
+| 1. Check the application | Inputs far outside the range of past customers are referred to a credit officer. |
+| 2. Predict default risk | A calibrated, monotonic LightGBM model (116 features) estimates the probability of default (PD). |
+| 3. Test three offers | 50%, 75% and 100% of the requested amount are tested; only affordable (EMI ≤ 50% of income) and profitable offers are kept. |
+| 4. Recommend and explain | The offer with the best profit after expected loss is chosen, and SHAP values show the main reasons. |
 
 ```mermaid
 flowchart LR
-    A[Loan application] --> B[Risk model<br/>monotonic LightGBM<br/>calibrated PD]
-    B --> C[Offer engine<br/>50 / 75 / 100% of asked amount]
-    C --> D{Checks}
-    D -->|EMI ≤ 50% of income<br/>profitable<br/>loss budget| E[Offer / smaller offer / no offer]
-    D -->|unusual profile| F[Refer to manual review]
-    E --> G[Decision + top reasons]
-    F --> G
+    A[Loan application] --> B{Unusual input?}
+    B -- yes --> R[Manual review]
+    B -- no --> C[Calibrated PD model]
+    C --> D[Test 50 / 75 / 100% offers]
+    D --> E{Affordable and profitable?}
+    E -- none --> X[Decline]
+    E -- yes --> F[Best profit after expected loss]
+    F --> G[Offer + top reasons]
 ```
 
-## Key results (test set: 61,503 customers, used once)
+## Results (held-out test set, 61,503 applicants)
 
-| Model | AUC [95% CI] | Gini | KS | Profit vs approve-all* |
-|---|---|---|---|---|
-| WoE scorecard (40 features) | 0.764 [0.757, 0.770] | 0.527 | 0.393 | +96 M |
-| **Monotonic LightGBM (champion, 116 features)** | **0.783 [0.777, 0.789]** | **0.566** | **0.427** | **+160 M** |
-
-Champion calibration error (ECE) **0.0025** (predicted % ≈ actual %); default rate among approved **6.41%** vs 8.07% if everyone were approved.
-
-\*Money units of the dataset; margin r = 20%, LGD = 60% (assumed; other values tested, see *Assumptions*). The top models tied on profit, so the safest one (monotonic) was picked.
-
-![Model comparison](docs/figures/01_model_comparison.png)
-
-**Headline findings**
-
-- **Accuracy is the wrong goal.** The profit-optimal cutoff (24.5% risk) has *lower* accuracy than approving everyone, yet earns +160 M more.
-- **The model's percentages are honest.** Predicted and actual default rates match in all 10 risk groups (0.94–1.09).
-- **Caught "reward hacking" in my own offer engine.** A profit-greedy engine upsold 73.5% of customers to bigger loans at +29% expected loss. The final engine never offers more than asked, enforces EMI ≤ 50% of income (removing 1,300 unaffordable loans) and keeps a portfolio loss budget.
-- **Unusual customers go to a human.** The model learned only from previously approved customers, so it underestimates risk for extreme profiles. Applications outside the range of 99.8% of past customers are referred to manual review: **2.6%** of customers, who default **twice as often** (15.7% vs 7.9%).
-
-![Calibration](docs/figures/02_calibration.png)
-![Profit vs cutoff](docs/figures/03_profit_vs_cutoff.png)
-
----
-
-## What the data taught me
-
-- **Recent behaviour beats history:** a late EMI in the last 6 months raises default risk from 6.9% to 26%; older delays matter far less.
-- **Leakage trap found:** "declined offer" records contain information written after the customer's decision, so they are not used to model acceptance.
-- **Missing data carries meaning:** EXT_SOURCE_3 is missing mainly for customers with no credit-bureau history (70% vs 0.5%), so missing values are kept with flags, not filled blindly.
-- **Feature strength depends on coverage:** a feature with AUC 0.741 was dropped in favour of one with 0.717 because it covered only 36% of customers.
-- **Native categorical splits overfit:** LightGBM over-used a 58-level feature; smoothing improved validation AUC.
-- **Monotonic constraints:** an unconstrained model moved risk the wrong way for 41–96% of customers on key features; constraints fixed this at a cost of about 0.003 AUC.
-
-## What was built
-
-| # | Part | What it does | Key result |
-|---|---|---|---|
-| 01–03 | **Data & features** | EDA of 7 tables; 119 time-windowed features (6 m / 12 m / all-time); leakage checks | Recent behaviour is the strongest signal (12 m late EMIs: 6.7% → 24.8% default) |
-| 04 | **Risk model** | Scorecard, Random Forest, XGBoost, LightGBM, monotonic LightGBM; Optuna tuning; DeLong + bootstrap tests; isotonic calibration; profit-based cutoff; SHAP; ablations | Monotonic LightGBM chosen: as accurate as the best (tie by DeLong), always moves risk in the logical direction |
-| 05 | **Segmentation** | K-Prototypes on life-stage and behavioural clues; stability and fairness checks | 6 stable segments (bootstrap ARI 0.91); they differ in product use, not just risk |
-| 06 | **Offer engine v1** | Re-scores risk at 50 / 75 / 100% of the asked amount; profit with per-customer margin; EMI rule; loss budget | Same or better profit than "give what was asked" in 6/6 scenarios, with 0 unaffordable loans |
-| 07 | **Offer engine v2** (side study) | Contextual bandit simulation, greedy vs Thompson sampling (Kiatsupaibul et al.) on real outcomes | Learning from scratch reaches 90–95% of a trained model; no universal winner |
-| 08 | **Validation report** | 23 audits: accuracy, calibration, fairness, gender proxies, stability (PSI), selection bias | **17 pass, 3 investigate, 0 fail** |
-| 09 + `src/` | **Deployment** | One shared decision module, automated tests, Streamlit demo | App = notebooks for 500 customers (100% identical offers) |
-
-![Offer engine](docs/figures/04_offer_engine.png)
-
-## Fairness and responsibility
-
-| Check | Result | Status |
+| Metric | Champion (monotonic LightGBM) | WoE scorecard (baseline) |
 |---|---|---|
-| Gender: approval ratio (4/5ths rule ≥ 0.80) | 0.972 | ✅ Pass |
-| Gender: good-payer gap (≤ 5 pts) | 1.8 pts | ✅ Pass |
-| Gender proxies | Clues can guess gender (AUC 0.897) but the risk score barely can (0.571) | ✅ Pass |
-| Age: good-payer gap | 7.8 pts → **7.0 pts** with smaller-loan offers | ⚠️ Investigate |
-| Model honest for every group | Calibration 0.93–1.10 by gender, age, product and past refusals | ✅ Pass |
+| AUC | **0.783** (95% CI 0.777–0.789) | 0.764 |
+| Gini / KS | 0.566 / 0.427 | — |
+| Calibration error (ECE) | 0.0025 | — |
+| Profit vs approving everyone | **+160 M** | +96 M |
+| Default rate among approved | **6.41%** (vs 8.07% if all approved) | — |
 
-- Removing the biggest gender proxy (occupation) cost only 0.0006 AUC but narrowed the gap mainly by approving fewer women ("levelling down"), so it was **not** adopted.
-- Young applicants with good repayment behaviour are approved less often because thin credit histories make them look like risky applicants. The model is calibrated for every age, so this is a known trade-off: calibration and equal opportunity cannot both hold when groups differ in risk.
+### Models compared (validation AUC)
 
-![Fairness](docs/figures/06_fairness.png)
+| Model | AUC | Note |
+|---|---|---|
+| WoE scorecard (logistic regression) | 0.759 | Bank-standard baseline |
+| Random Forest | 0.763 | Small gain |
+| XGBoost | 0.784 | Tied for best |
+| LightGBM | 0.784 | Tied for best |
+| **Monotonic LightGBM** | 0.781 | **Selected** |
 
-## Side study: learning to lend from scratch (bandit)
+The top three models were statistically tied (DeLong test and bootstrap on profit). The monotonic model was chosen because it always follows business logic (for example, more late payments can never lower risk), while the unconstrained models broke this logic for 41–96% of customers on key features, at a cost of only about 0.003 AUC.
 
-How well can a bank with **no data** learn whom to lend to? A simulation following Kiatsupaibul et al. compared greedy and Thompson-sampling learners in three worlds (simple truth, complex truth, and **real repayment outcomes**).
+## Key findings
 
-- Learners reached **91–94%** of a fully trained model's profit (random lending: ~41%).
-- Thompson sampling clearly beat greedy only when the world was more complex than the learner's model (+58 M, 17/20 runs), and lost under per-rupee ranking (−49 M). **No universal winner.**
-- Ranking by profit in rupees almost shut out older and younger applicants (loan-size bias); **per-rupee ranking** gave every segment a fair share.
+- **Accuracy is misleading.** With 8.07% defaults, approving everyone is 91.9% "accurate" and catches no defaulters. Models were judged on AUC, calibration and profit instead.
+- **AUC picks the model, profit sets the decision.** A default costs far more than a missed good customer, so the approval cut-off (24.5% PD) and offer size were chosen by profit after expected loss.
+- **A profit-only engine cheats.** Without limits it upsold 73.5% of customers to larger loans. Capping offers at the requested amount and requiring EMI ≤ 50% of income removed upselling and unaffordable loans, and cut expected loss by 4.4%.
+- **Counting only revenue overstates profit by 43%.** Expected losses must be part of the objective.
+- **Unusual applicants need a human.** 2.6% of applicants fall outside the range of past customers; they default at 15.7% vs 7.9% for the rest, so they are referred to manual review.
+- **Some features add risk without value.** Social-circle default features raised fairness concerns and removing them cost no accuracy.
 
-![Bandit regret](docs/figures/05_bandit_regret.png)
+### What the data taught (EDA)
 
----
+- `DAYS_EMPLOYED = 365243` was a placeholder for 18% of applicants (mostly pensioners), not a real value.
+- Missing values carry information: applicants with missing bureau or housing data default more often, so missing flags were kept.
+- **Recent behaviour matters most:** the worst payment delay in the last 6 months moves the default rate from 6.9% to 26.1%, much more than older history.
+- Some columns in past applications would leak the outcome and were excluded from the acceptance analysis.
 
-## Engineering
+## Validation audit
 
-- **One decision module** ([`src/predict.py`](src/predict.py)) used by the tests, API and demo, so there is no training-serving mismatch (verified: identical risk for 500 customers).
-- **Automated tests** ([`tests/test_predict.py`](tests/test_predict.py)): never offer more than asked; EMI ≤ 50%; monotonic constraints never violated; unusual inputs don't crash; same results as the notebooks. Running them found and fixed a rounding bug.
-- **API** ([`api/main.py`](api/main.py)): FastAPI with input validation (`GET /health`, `POST /decide`).
-- **Demo** ([`streamlit_app.py`](streamlit_app.py)): a form that returns the decision, risk, reasons and the options checked.
+23 bank-style checks on data, model, segmentation, decision logic and fairness: **17 passed, 3 flagged for monitoring, 0 failed**.
 
-## Status
+| Area | Result |
+|---|---|
+| Leakage, missing data, calibration, stability (PSI) | Pass |
+| Gender fairness | Pass: approval ratio 0.97 (four-fifths rule needs ≥ 0.80) |
+| Age fairness | Monitor: younger applicants with short credit histories are approved less often (gap 7.0 points after the offer engine) |
+| Selection bias | Monitor: outcomes exist only for previously approved applicants |
 
-- [x] Exploratory data analysis (all 7 tables) and data preparation (119 features, stratified 60/20/20 split)
-- [x] Risk model: scorecard, Random Forest, XGBoost, LightGBM, monotonic LightGBM; Optuna; calibration; profit-based champion choice; final test
-- [x] Life-stage and behavioural segmentation (6 segments, K-Prototypes)
-- [x] Offer engine v1 (never more than asked, EMI ≤ 50% of income, loss budget)
-- [x] Offer engine v2 (contextual bandit, simulation)
-- [x] Audits (validation report: accuracy, fairness, proxies, stability, selection bias)
-- [x] Shared decision module, automated tests, Streamlit demo with manual-review rules
-- [x] Online demo link and model card
+Full details are in the [model card](docs/model_card.md) and [docs/audit_report.csv](docs/audit_report.csv).
+
+## How this project was built
+
+1. **Data exploration (EDA):** 307,511 applications across 7 linked tables: missing values, data errors, leakage traps and default patterns.
+2. **Feature engineering:** features from credit bureau, past loans and instalment history, using 6-month, 12-month and all-time windows.
+3. **Model comparison:** WoE scorecard, Random Forest, XGBoost and LightGBM compared on AUC, tuned with Optuna and tested with DeLong tests; monotonic LightGBM with isotonic calibration selected.
+4. **Customer segmentation:** customers grouped by life stage and needs with K-Prototypes; groups checked for stability.
+5. **Offer engine:** approval cut-off and offer size chosen by profit after expected loss, with a 50% EMI-to-income limit and a portfolio loss limit.
+6. **Validation audit:** 23 checks on data quality, model accuracy, decision logic and fairness.
+7. **Deployment:** the model and decision logic packaged as a tested Python module, with a live Streamlit demo.
+
+## Project structure
+
+```
+credit-risk-decisioning/
+├── notebooks/
+│   ├── 01_eda_application.ipynb      # EDA: main application table
+│   ├── 02_eda_history_tables.ipynb   # EDA: bureau, past loans, instalments
+│   ├── 03_preprocessing.ipynb        # Feature engineering and data split
+│   ├── 04_models.ipynb               # Model comparison, tuning, calibration, profit
+│   ├── 05_segmentation.ipynb         # Customer segments (K-Prototypes)
+│   ├── 06_offer_engine_v1.ipynb      # Offer engine and policy comparison
+│   ├── 07_bandit_v2.ipynb            # Side study (simulation)
+│   ├── 08_audits.ipynb               # Validation audit and fairness
+│   ├── 09_deploy_artifacts.ipynb     # Files used by the demo
+│   └── 10_results_figures.ipynb      # Result charts
+├── src/predict.py                    # Decision logic used by the demo
+├── tests/                            # pytest tests for the decision rules
+├── models/                           # Champion model + settings (JSON)
+├── docs/                             # Model card, results log, audit report, figures
+├── streamlit_app.py                  # Live demo
+├── requirements.txt                  # Demo packages
+└── requirements-dev.txt              # Full analysis packages
+```
 
 ## How to run
 
 ```bash
-# 1. Setup
+git clone https://github.com/ankita22feb/credit-risk-decisioning.git
+cd credit-risk-decisioning
 python -m venv .venv
-.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
+.venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements-dev.txt
-
-# 2. Data: download from Kaggle into data/ (not included; Kaggle rules forbid re-sharing)
-#    https://www.kaggle.com/c/home-credit-default-risk/data
-
-# 3. Notebooks: run 01 → 10 in order (notebook 04 tuning takes > 1 hour)
-
-# 4. Tests, API and demo
-pytest -v
-uvicorn api.main:app --reload          # http://127.0.0.1:8000/docs
-streamlit run streamlit_app.py         # http://localhost:8501
 ```
 
-```
-├── notebooks/          01 EDA → 10 result charts
-├── src/predict.py      the decision system (risk, offer, policy rules, reasons)
-├── api/main.py         
-├── streamlit_app.py    demo page
-├── tests/              automated checks
-├── models/             settings, ranges and metadata (model .pkl files are not committed)
-└── docs/               results log, validation report, figures
-```
+- **Demo only:** `streamlit run streamlit_app.py` (the champion model is included).
+- **Tests:** `pytest`
+- **Full analysis:** download the Kaggle data into `data/` and run the notebooks in order. Notebook 04 re-runs Optuna tuning and takes over an hour; saved results are already in `models/`.
 
-## Assumptions (and how they were tested)
+The raw data is not included, in line with Kaggle's rules.
 
-| Assumption | Value | Source | Tested | Affects |
-|---|---|---|---|---|
-| Bank's interest margin | per customer, from loan length | 312,534 past loans | Kept share 30% / 50% | Size of profit numbers |
-| Share of interest the bank keeps | 50% | Assumption (costs unknown) | 30% vs 50% | Size of profit numbers |
-| Loss if default (LGD) | 60% | Assumption (no recovery data) | 20% → 100% | Size of profit numbers; model ranking unchanged |
-| Offer acceptance | 85% | Assumption | Not needed | Nothing: it scales every option equally |
+## Assumptions
 
-**The assumptions change the size of the profit figures, not the conclusions.** The model ranking, calibration, fairness results and the responsible engine's advantage held in every scenario.
+| Assumption | Value | Effect |
+|---|---|---|
+| Loss if a borrower defaults (LGD) | 60% (tested 20–100%) | Changes profit size, not the model choice |
+| Share of interest kept by the lender | 50% (tested 30–50%) | Changes profit size only |
+| Offer acceptance rate | 85% | No effect on decisions (scales all options equally) |
+| Affordability limit | EMI ≤ 50% of income | Based on the FOIR rule used by Indian lenders |
 
 ## Limitations
 
-- **Selection bias:** outcomes exist only for applicants Home Credit approved, so the 94.6% approval rate applies to a pre-screened group. Recently refused customers are still predicted well (AUC 0.782), but never-approved applicants are unseen.
-- **No application dates**, so no out-of-time test (random split only).
-- **Known issue:** age has no monotone rule, so with all else equal an older applicant can score slightly riskier. A fixed version (age rule) costs 0.0019 AUC; it is documented and not required by RBI's Fair Practices Code, but US Regulation B would require it.
-- The bandit results come from a **simulation**.
-- Non-Indian data (currency unspecified) with India-style rules (EMI ÷ income).
+- **Selection bias:** the model learned only from previously approved applicants.
+- **No out-of-time test:** the data has no application dates, so the split is random.
+- **Age effect:** at equal other factors, an older applicant can occasionally get a slightly higher score; an age-constrained alternative costs 0.0019 AUC and is documented in the model card.
+- **Data context:** the data is not from India and its currency is unspecified.
+
+## Skills and tools
+
+- **Programming and tools:** Python, pandas, NumPy, scikit-learn, LightGBM, XGBoost, Optuna, optbinning, SHAP, Matplotlib, Seaborn, pytest, Streamlit, Git/GitHub, Jupyter
+- **Machine learning:** EDA, feature engineering, gradient boosting, hyperparameter tuning, monotonic constraints, probability calibration, K-Prototypes clustering, model validation, SHAP explainability
+- **Credit risk:** probability of default, expected loss, WoE scorecard, FOIR affordability, risk-based offers, fairness testing, PSI monitoring
 
 ## References
 
-- Kiatsupaibul et al., *Reinforcement Learning in Credit Scoring and Underwriting*, arXiv 2212.07632
-- Verbraken et al. (2014), *Development and application of consumer credit scoring models using profit-based classification measures*, EJOR
-- Bijak & Thomas (2012), *Does segmentation always improve model performance in credit scoring?*, Expert Systems with Applications
-- DeLong, DeLong & Clarke-Pearson (1988), *Comparing the areas under two or more correlated ROC curves*, Biometrics
-- Kozodoi et al. (2022), *Fairness in credit scoring: assessment, implementation and profit implications*, EJOR
-- Kleinberg, Mullainathan & Raghavan (2016), *Inherent trade-offs in the fair determination of risk scores*
-- Chouldechova (2017), *Fair prediction with disparate impact*
-- Herasymovych, Märka & Lukason (2019), *Using reinforcement learning to optimize the acceptance threshold of a credit scoring model*, Applied Soft Computing
-- RBI Fair Practices Code for Lenders; US Regulation B (12 CFR 1002.6)
+- Niculescu-Mizil & Caruana. *Obtaining Calibrated Probabilities from Boosting.* [arXiv:1207.1403](https://arxiv.org/abs/1207.1403)
+- *A Machine Learning Workflow to Address Credit Default Prediction* (2024). [arXiv:2403.03785](https://arxiv.org/abs/2403.03785)
+- Kozodoi et al. *Fairness in Credit Scoring: Assessment, Implementation and Profit Implications.* [arXiv:2103.01907](https://arxiv.org/abs/2103.01907)
+- *A critical review of the Population Stability Index.* [arXiv:2303.01227](https://arxiv.org/abs/2303.01227)
 
 ---
 
-**Author:** Ankita Rochlani · Data: Home Credit Default Risk (Kaggle), not redistributed · Demo only, not financial advice
+*Educational project. Not for real lending decisions or financial advice.*
+
+**Author:** Ankita Rochlani
